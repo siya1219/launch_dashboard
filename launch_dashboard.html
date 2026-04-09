@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Space Launch Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #00f2fe;
+            --accent-secondary: #4facfe;
+            --text-main: #f8f9fa;
+            --text-muted: #adb5bd;
+            --glow: 0 0 20px rgba(79, 172, 254, 0.5);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(79, 172, 254, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 242, 254, 0.1), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Ambient animated stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: scroll-stars 150s linear infinite;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        @keyframes scroll-stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-200px); }
+        }
+
+        header {
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--card-border);
+            background: rgba(11, 15, 25, 0.7);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* Next Launch Hero */
+        .hero-launch {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .hero-launch:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        .hero-launch::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(79, 172, 254, 0.2);
+            color: var(--accent-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .hero-mission {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .hero-provider {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .countdown-item {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .countdown-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--accent-primary);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Details Grid */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .detail-item .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-secondary);
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 0.2rem;
+        }
+
+        /* Upcoming Grid */
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            height: 2px;
+            flex: 1;
+            background: linear-gradient(90deg, var(--card-border), transparent);
+        }
+
+        .upcoming-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .launch-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .launch-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-mission {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-provider {
+            font-size: 0.9rem;
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .card-date {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .card-details {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .card-detail-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 5rem;
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .countdown-value { font-size: 2rem; }
+            .countdown-item { min-width: 70px; padding: 1rem; }
+            .hero-mission { font-size: 2rem; }
+            .hero-launch { padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <header>
+        <h1>Launch Tracker</h1>
+    </header>
+
+    <div class="container" id="app">
+        <div class="loading">Establishing uplink to space network...</div>
+    </div>
+
+    <script>
+        const API_URL = 'https://fdo.rocketlaunch.live/json/launches/next/5';
+        let countdownInterval;
+
+        async function fetchLaunches() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                if (data && data.result) {
+                    renderDashboard(data.result);
+                } else {
+                    showError("Invalid data received from communication satellite.");
+                }
+            } catch (error) {
+                console.error('Error fetching launches:', error);
+                showError("Connection lost. Unable to retrieve launch data.");
+            }
+        }
+
+        function renderDashboard(launches) {
+            const app = document.getElementById('app');
+            const nextLaunch = launches[0];
+            const upcomingLaunches = launches.slice(1);
+
+            app.innerHTML = `
+                ${renderHero(nextLaunch)}
+                
+                <h2 class="section-title">🚀 Upcoming Schedule</h2>
+                <div class="upcoming-grid">
+                    ${upcomingLaunches.map(launch => renderLaunchCard(launch)).join('')}
+                </div>
+            `;
+
+            startCountdown(nextLaunch.t0);
+        }
+
+        function renderHero(launch) {
+            const date = new Date(launch.t0);
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' };
+            const formattedDate = date.toLocaleDateString(undefined, dateOptions);
+            
+            const isConfirmed = launch.t0 !== null;
+
+            return `
+                <div class="hero-launch">
+                    <div class="hero-tag">🌟 Next to Launch</div>
+                    <h2 class="hero-mission">${launch.name || 'TBD'}</h2>
+                    <div class="hero-provider">${launch.provider.name} | ${launch.vehicle.name}</div>
+                    
+                    ${isConfirmed ? `
+                    <div class="countdown-container">
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="cd-days">00</div>
+                            <div class="countdown-label">Days</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="cd-hours">00</div>
+                            <div class="countdown-label">Hours</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="cd-mins">00</div>
+                            <div class="countdown-label">Mins</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="cd-secs">00</div>
+                            <div class="countdown-label">Secs</div>
+                        </div>
+                    </div>
+                     ` : '<div class="countdown-value" style="font-size:2rem; margin: 2rem 0; color: var(--text-muted);">Awaiting confirmed time</div>' }
+
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="icon">📍</div>
+                            <div class="detail-label">Launch Site</div>
+                            <div class="detail-value">${launch.pad.location.name}, ${launch.pad.location.country}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="icon">📅</div>
+                            <div class="detail-label">Local Target</div>
+                            <div class="detail-value" style="font-size: 0.95rem;">${isConfirmed ? formattedDate : launch.date_str}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="icon">🌤️</div>
+                            <div class="detail-label">Weather</div>
+                            <div class="detail-value">${launch.weather_condition || 'Unknown'} (${launch.weather_temp ? launch.weather_temp + '°F' : 'N/A'})</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLaunchCard(launch) {
+            const date = new Date(launch.t0);
+            const isConfirmed = launch.t0 !== null;
+            const dateStr = isConfirmed ? date.toLocaleDateString(undefined, {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'}) : launch.date_str;
+
+            return `
+                <div class="launch-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-mission">${launch.name || 'TBD'}</div>
+                            <div class="card-provider">${launch.provider.name}</div>
+                        </div>
+                        <div class="card-date">${dateStr}</div>
+                    </div>
+                    
+                    <div class="card-details">
+                        <div class="card-detail-row">
+                            <span>🚀</span>
+                            <span>${launch.vehicle.name}</span>
+                        </div>
+                        <div class="card-detail-row">
+                            <span>📍</span>
+                            <span>${launch.pad.location.name}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startCountdown(targetTimeIso) {
+            if (countdownInterval) clearInterval(countdownInterval);
+            if (!targetTimeIso) return;
+
+            const target = new Date(targetTimeIso).getTime();
+
+            function update() {
+                const now = new Date().getTime();
+                const diff = target - now;
+
+                if (diff < 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('cd-days').innerText = '00';
+                    document.getElementById('cd-hours').innerText = '00';
+                    document.getElementById('cd-mins').innerText = '00';
+                    document.getElementById('cd-secs').innerText = '00';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                // Need safe getters before updating innerText
+                const dEl = document.getElementById('cd-days');
+                if (dEl) dEl.innerText = String(days).padStart(2, '0');
+                
+                const hEl = document.getElementById('cd-hours');
+                if (hEl) hEl.innerText = String(hours).padStart(2, '0');
+                
+                const mEl = document.getElementById('cd-mins');
+                if (mEl) mEl.innerText = String(mins).padStart(2, '0');
+                
+                const sEl = document.getElementById('cd-secs');
+                if (sEl) sEl.innerText = String(secs).padStart(2, '0');
+            }
+
+            update();
+            countdownInterval = setInterval(update, 1000);
+        }
+
+        function showError(message) {
+            document.getElementById('app').innerHTML = `
+                <div style="text-align: center; color: #ff4757; padding: 3rem; background: rgba(255,71,87,0.1); border-radius: 12px; border: 1px solid rgba(255,71,87,0.3);">
+                    <h2>⚠️ Communication Failure</h2>
+                    <p style="margin-top: 1rem;">${message}</p>
+                    <button onclick="fetchLaunches()" style="margin-top: 2rem; padding: 0.8rem 1.5rem; background: transparent; border: 1px solid #ff4757; color: #ff4757; border-radius: 6px; cursor: pointer;">Retry Connection</button>
+                </div>
+            `;
+        }
+
+        // Init
+        fetchLaunches();
+    </script>
+</body>
+</html>
